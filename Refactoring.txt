@@ -1,0 +1,129 @@
+<TypeScript & React 코드로 변환 수정 자료>
+
+0. 기본 html,css,js 단일 파일 페이지 -> React+vite+typescipt 코드 분할**
+1. 로그인 후 환경설정 -> 메뉴 선택 시 아래 Borderline **
+2. Topbar -> 메뉴에 따른 이름 바뀌기 **
+3. Topbar -> DarkMode 아이콘 안바뀌는거 **
+4. 환경 설정 -> 테마 설정 -> select로 테마 안바뀌는거**
+5. 환경 설정 -> 테마 설정 -> "테마선택" 다크모드시 색상변경 (second text)**
+6. 테마 설정 & top-bar 다크모드, 라이트모드 전역 연동 **
+7. 환경설정 -> 계정관리 -> 임시사용자 입력**
+8. 환경설정 -> 직원관리 -> 신규등록 모달 추가**
+9. 환경설정 -> 직원관리 -> 작업/수정 모달 추가**
+10. 환경설정 -> 직원관리 -> 작업/삭제 알림창 추가**
+11. 도구관리 -> GAP 수정 padding 추가**
+12. 도구관리 -> 설정 모달 추가**
+13. 도구관리 -> 삭제 operation 기능추가**
+14. 도구관리 -> 등록 모달 추가**
+15. 프로젝트 관리 -> 수정 모달 추가**
+16. 프로젝트 관리 -> 삭제 기능 추가**
+17. 프로젝트 관리 -> 새 프로젝트 모달 추가**
+18. 개별실행 -> 프로젝트 선택 부분 data.ts 파일 연동**
+19. 개별실행 -> 프로젝트 미선택시 알림창 추가**
+20. 개별실행 -> 프로젝트 선택 후 실행 시 실행 상태창 작동**
+21. 원하는대로 실행 -> 버튼 css 적용**
+22. 원하는대로 실행 -> 저장된 워크플로우 default 추가, join table을 map형태로 변경
+23. 대시보드 -> 달력 연동**
+24. 대시보드 -> 개발자, 프로젝트, 개발도구 목록 적용**
+25. 대시보드 -> 차트 3종 및 개발자 랭킹 수정**
+26. 실행결과 -> 검색창 및 상태검색창 기능 동작**
+27. 실행결과 -> 다운로드 3종 기존과 일치하게 수정**
+28. 실행결과 -> 상세보기 모달창 추가**
+29. Topbar -> 로그아웃 기능 수정**
+30. App.tsx url 경로 바꾸기
+
+
+1. 회의준비
+2. 시나리오 준비
+
+1. postgresql 설치 -> 로그인용 디비 테이블 설계
+
+
+1단계: DB 스키마 설계
+
+예시 (users, roles):
+
+CREATE TABLE users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE roles (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE user_roles (
+    user_id BIGINT,
+    role_id BIGINT,
+    PRIMARY KEY(user_id, role_id),
+    FOREIGN KEY(user_id) REFERENCES users(id),
+    FOREIGN KEY(role_id) REFERENCES roles(id)
+);
+
+2단계: DTO & Entity 생성
+
+UserEntity (username, password, email 등)
+
+RegisterRequest, LoginRequest, LoginResponse DTO
+
+3단계: 회원가입 API
+
+POST /auth/register
+
+입력값 검증 → username 중복체크 → 비밀번호 BCryptPasswordEncoder로 해싱 → DB 저장
+
+4단계: 로그인 & JWT 발급
+
+POST /auth/login
+
+username/password 확인
+
+JWT 토큰 생성 (HS256 or RSA 서명)
+
+RefreshToken 전략 도입 여부는 선택
+
+5단계: Spring Security 적용
+
+/auth/register, /auth/login → PermitAll
+
+/api/** → JWT 필터 적용 → 인증된 사용자만 접근 가능
+
+6단계: 사용자별 데이터 매핑
+
+JWT에 username(id) 넣어서 발급
+
+프론트에서 API 요청 시 Authorization: Bearer <토큰> 헤더로 전달
+
+백엔드에서 SecurityContextHolder를 통해 현재 로그인 사용자 식별
+
+로그인한 사용자 전용 프로젝트 목록/설정 등을 반환
+
+7단계: 프론트엔드 연동
+
+로그인 성공 → JWT 저장 (localStorage/sessionStorage)
+
+axios/fetch 인터셉터에 Authorization 헤더 자동 추가
+
+회원가입 → 로그인 자동 처리 or 로그인 페이지 이동
+
+🔑 정리
+
+지금 구조는 “하드코딩 로그인” → 앞으로는 DB 기반 사용자 관리 + Spring Security + JWT 인증
+
+필요한 수정 포인트:
+
+User/Role 테이블 설계 및 DB 연결
+
+회원가입 API (/auth/register)
+
+로그인 API (/auth/login)
+
+Spring Security + JWT 필터 적용
+
+사용자별 데이터 반환 (프로젝트, 깃랩 API 결과 등)
+
+프론트엔드에서 회원가입/로그인 화면 추가
